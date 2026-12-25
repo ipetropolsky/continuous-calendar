@@ -55,7 +55,7 @@ export const holidayDates: string[] = [
 ];
 
 // Birthdays in MM-DD format, every year
-export const birthdayDates: string[] = ['02-01', '05-28', '06-22', '11-05'];
+export const birthdayDates: string[] = ['01-01', '02-01', '05-28', '06-22', '11-05'];
 
 // Vacation dates in YYYY-MM-DD format
 export const vacationDates: string[] = [

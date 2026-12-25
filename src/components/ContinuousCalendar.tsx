@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { CalendarRange, MapPin } from 'lucide-react';
+import { CalendarRange, Gift, MapPin } from 'lucide-react';
 
 import { BottomSheet } from '@/components/BottomSheet';
 import { type IntervalItem, IntervalsPanel, PendingIntervalCard } from '@/components/IntervalsPanel';
@@ -555,7 +555,7 @@ const DayCell = memo(function DayCell({
         dayClass = 'text-zinc-50';
     } else if (day.isVacation) {
         dayClass = 'text-orange-600';
-    } else if (day.isBirthday || isOffDay) {
+    } else if (isOffDay) {
         dayClass = 'text-red-600';
     }
 
@@ -580,9 +580,6 @@ const DayCell = memo(function DayCell({
     } else if (day.isVacation) {
         bgClass = 'bg-orange-50 hover:bg-orange-100';
         haloClass = '[--temperature-halo:var(--color-orange-50)]';
-    } else if (day.isBirthday) {
-        bgClass = 'bg-red-200 hover:bg-red-300';
-        haloClass = '[--temperature-halo:var(--color-red-200)]';
     } else if (isOffDay) {
         bgClass = 'bg-rose-50 hover:bg-rose-100';
         haloClass = '[--temperature-halo:var(--color-rose-50)]';
@@ -631,6 +628,14 @@ const DayCell = memo(function DayCell({
                     </span>
                 )}
             </div>
+            {day.isBirthday && (
+                <span
+                    className="absolute z-10 pointer-events-none flex items-center justify-center rounded-full bg-red-500 text-white size-4 xl:size-5 left-[calc(50%-var(--weather-day-size)/2)] top-[calc(50%-var(--weather-day-size)/2)]"
+                    aria-hidden="true"
+                >
+                    <Gift className="size-2.5 xl:size-3" strokeWidth={2.5} />
+                </span>
+            )}
             <CityLabel
                 intervalId={startingIntervalId}
                 city={startingCity}

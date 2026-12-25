@@ -103,7 +103,7 @@ Single-page React calendar application for visualizing dates from 2025-2026 with
 - The last block of `IntervalsPanel` (desktop panel and mobile sheet): collapsed by default, the button with a chevron expands/collapses settings in place with animation (`isSettingsOpen` lives in `ContinuousCalendar`)
 - Toggle for showing vacation dates (orange highlight, including weekends; selected vacations look like selected weekends)
 - Updates `vc` URL parameter
-- Toggle for showing birthdays (`birthdayDates` in `calendarConfig.ts`, `MM-DD`, every year; red circles; `bd` URL parameter, also stored in localStorage `showBirthdays`)
+- Toggle for showing birthdays (`birthdayDates` in `calendarConfig.ts`, `MM-DD`, every year; a red gift badge at the top left of the day circle, the circle color doesn't change; `bd` URL parameter, also stored in localStorage `showBirthdays`)
 - Toggle for showing day and night temperature in the day circles (off by default, stored in localStorage `showTemperature`, not in the URL)
 
 ### About the weather
