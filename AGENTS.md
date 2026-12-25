@@ -37,6 +37,7 @@ Single-page React calendar application for visualizing dates from 2025-2026 with
 - `month`: Month to scroll to in format `YYMM`
     - Example: `?month=2506` (June 2025)
 - `vc`: Show vacation dates (`?vc=true`)
+- `bd`: Show birthdays (`?bd=true`)
 - `city`: Default city, Open-Meteo geocoding (geonames) id (`?city=524901`)
     - From the URL it is used without saving to localStorage (a shared link doesn't change own settings); without the param the stored default city is written to the URL; choosing or clearing the default city updates the param
 
@@ -102,6 +103,7 @@ Single-page React calendar application for visualizing dates from 2025-2026 with
 - The last block of `IntervalsPanel` (desktop panel and mobile sheet): collapsed by default, the button with a chevron expands/collapses settings in place with animation (`isSettingsOpen` lives in `ContinuousCalendar`)
 - Toggle for showing vacation dates (orange highlight, including weekends; selected vacations look like selected weekends)
 - Updates `vc` URL parameter
+- Toggle for showing birthdays (`birthdayDates` in `calendarConfig.ts`, `MM-DD`, every year; red circles; `bd` URL parameter, also stored in localStorage `showBirthdays`)
 - Toggle for showing day and night temperature in the day circles (off by default, stored in localStorage `showTemperature`, not in the URL)
 
 ### About the weather

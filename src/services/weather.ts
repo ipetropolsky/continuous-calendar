@@ -47,6 +47,7 @@ const DEFAULT_CITY_STORAGE_KEY = 'defaultCity';
 // Cities looked up by id, so cities from the URL are known before the first render on the next visits
 const KNOWN_CITIES_STORAGE_KEY = 'knownCities';
 const SHOW_TEMPERATURE_STORAGE_KEY = 'showTemperature';
+const SHOW_BIRTHDAYS_STORAGE_KEY = 'showBirthdays';
 const KNOWN_CITIES_LIMIT = 500; // ~150 bytes each
 const RECENT_CITIES_LIMIT = 5;
 
@@ -574,3 +575,8 @@ export const loadShowTemperature = (): boolean => loadJSON<boolean>(SHOW_TEMPERA
 
 export const saveShowTemperature = (showTemperature: boolean) =>
     saveJSON(SHOW_TEMPERATURE_STORAGE_KEY, showTemperature);
+
+// Birthdays in red, off by default
+export const loadShowBirthdays = (): boolean => loadJSON<boolean>(SHOW_BIRTHDAYS_STORAGE_KEY) ?? false;
+
+export const saveShowBirthdays = (showBirthdays: boolean) => saveJSON(SHOW_BIRTHDAYS_STORAGE_KEY, showBirthdays);

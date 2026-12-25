@@ -6,7 +6,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { type IntervalItem, IntervalsPanel, PendingIntervalCard } from '@/components/IntervalsPanel';
 import { WeatherLayer, WeatherSymbols } from '@/components/weather/WeatherLayer';
 import { getWeatherKind, WEATHER_LABELS, type WeatherKind } from '@/components/weather/weatherPresentation';
-import { calendarConfig, holidayDates, vacationDates } from '@/config/calendarConfig';
+import { birthdayDates, calendarConfig, holidayDates, vacationDates } from '@/config/calendarConfig';
 import { useLastValue, usePresence } from '@/hooks/usePresence';
 import {
     addRecentCity,
@@ -20,10 +20,12 @@ import {
     loadDefaultCity,
     loadKnownCities,
     loadRecentCities,
+    loadShowBirthdays,
     loadShowTemperature,
     loadWeatherUntilHorizon,
     saveDefaultCity,
     saveRecentCities,
+    saveShowBirthdays,
     saveShowTemperature,
     type TypicalWeather,
     type WeatherByDate,
@@ -220,11 +222,13 @@ interface CalendarDay {
     isWorkingDay: boolean;
     isHoliday: boolean;
     isVacation: boolean;
+    isBirthday: boolean;
     isWeekend: boolean;
 }
 
 const holidaySet = new Set(holidayDates);
 const vacationSet = new Set(vacationDates);
+const birthdaySet = new Set(birthdayDates);
 
 // Format date to YYYY-MM-DD string
 const formatDateString = (date: Date): string => {
@@ -234,8 +238,8 @@ const formatDateString = (date: Date): string => {
     return `${year}-${month}-${day}`;
 };
 
-// Generate all days, vacations are marked only if they are shown
-const generateCalendarData = (showVacations: boolean): CalendarDay[] => {
+// Generate all days, vacations and birthdays are marked only if they are shown
+const generateCalendarData = (showVacations: boolean, showBirthdays: boolean): CalendarDay[] => {
     const days: CalendarDay[] = [];
     const currentDate = new Date(calendarConfig.startDate);
     let lastMonth = -1;
@@ -259,6 +263,7 @@ const generateCalendarData = (showVacations: boolean): CalendarDay[] => {
             isWorkingDay,
             isHoliday,
             isVacation: showVacations && vacationSet.has(dateString) && !isHoliday,
+            isBirthday: showBirthdays && birthdaySet.has(dateString.slice(5)),
             isWeekend: !isWorkingDay,
         });
 
@@ -550,7 +555,7 @@ const DayCell = memo(function DayCell({
         dayClass = 'text-zinc-50';
     } else if (day.isVacation) {
         dayClass = 'text-orange-600';
-    } else if (isOffDay) {
+    } else if (day.isBirthday || isOffDay) {
         dayClass = 'text-red-600';
     }
 
@@ -575,6 +580,9 @@ const DayCell = memo(function DayCell({
     } else if (day.isVacation) {
         bgClass = 'bg-orange-50 hover:bg-orange-100';
         haloClass = '[--temperature-halo:var(--color-orange-50)]';
+    } else if (day.isBirthday) {
+        bgClass = 'bg-red-200 hover:bg-red-300';
+        haloClass = '[--temperature-halo:var(--color-red-200)]';
     } else if (isOffDay) {
         bgClass = 'bg-rose-50 hover:bg-rose-100';
         haloClass = '[--temperature-halo:var(--color-rose-50)]';
@@ -759,6 +767,9 @@ export function ContinuousCalendar() {
     const [shouldScrollToMonth, setShouldScrollToMonth] = useState<string | null>(null);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [showTemperature, setShowTemperature] = useState(loadShowTemperature);
+    const [showBirthdays, setShowBirthdays] = useState(
+        () => new URLSearchParams(window.location.search).has('bd') || loadShowBirthdays()
+    );
     const [showVacations, setShowVacations] = useState(() => new URLSearchParams(window.location.search).has('vc'));
     // Earlier weeks are hidden behind the "Past" button, their weather is not loaded
     const [visibleFrom, setVisibleFrom] = useState(getInitialVisibleFrom);
@@ -824,7 +835,7 @@ export function ContinuousCalendar() {
 
     const { weekDayLabels } = calendarConfig;
 
-    const days = useMemo(() => generateCalendarData(showVacations), [showVacations]);
+    const days = useMemo(() => generateCalendarData(showVacations, showBirthdays), [showVacations, showBirthdays]);
     const weeks = useMemo(() => organizeIntoWeeks(days), [days]);
 
     // Show PAST_STEP_MONTHS more months before the visible ones
@@ -1460,6 +1471,30 @@ export function ContinuousCalendar() {
                         <span>
                             <span className="block text-sm text-slate-700">Show vacations</span>
                             <span className="block text-xs text-gray-500">School vacation periods in orange</span>
+                        </span>
+                    </label>
+                    <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={showBirthdays}
+                            onChange={(e) => {
+                                setShowBirthdays(e.target.checked);
+                                saveShowBirthdays(e.target.checked);
+                                const urlParams = new URLSearchParams(window.location.search);
+                                if (e.target.checked) {
+                                    urlParams.set('bd', 'true');
+                                } else {
+                                    urlParams.delete('bd');
+                                }
+                                const newUrl = `${window.location.pathname}${urlParams.toString() ? '?' + urlParams.toString() : ''}`;
+                                window.history.replaceState(window.history.state, '', newUrl);
+                                rememberURL();
+                            }}
+                            className="w-4 h-4 mt-0.5 flex-shrink-0 accent-blue-600 cursor-pointer"
+                        />
+                        <span>
+                            <span className="block text-sm text-slate-700">Show birthdays</span>
+                            <span className="block text-xs text-gray-500">Birthday dates in red</span>
                         </span>
                     </label>
                     <label className="flex items-start gap-3 cursor-pointer">
